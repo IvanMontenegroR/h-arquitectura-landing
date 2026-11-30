@@ -90,9 +90,61 @@ h1{margin:0;font-size:29px;line-height:1.12;font-weight:900;letter-spacing:-0.01
 .btn-wa:hover svg,.btn-wa:focus-visible svg{fill:#fff}
 .btn-wa:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 
+/* Tablet: una columna, más aire y tipografía un poco más grande */
 @media (min-width:768px){
-  .hero{padding-top:56px}
-  .cta{padding-bottom:64px}
+  :root{--col:680px}
+  .site-header .wrap{padding:18px 24px}
+  .hero{padding:56px 24px 36px}
+  h1{font-size:36px}
+  .lead{font-size:17px}
+  .cta{padding-bottom:72px}
+}
+
+/* Escritorio: texto a la izquierda; video y botones a la derecha.
+   Se reordena con grid, sin tocar el HTML (en celular el orden sigue igual). */
+@media (min-width:1024px){
+  :root{--col:1240px}
+  .site-header .wrap{padding:20px 40px}
+  main.wrap{
+    display:grid;
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    grid-template-rows:auto auto;
+    column-gap:72px;
+    align-items:start;
+    align-content:center;
+    /* Ocupa la pantalla y centra la composición (103px = alto del header) */
+    min-height:calc(100vh - 103px);
+    padding:64px 40px 80px;
+  }
+  .hero{grid-column:1;grid-row:1 / span 2;padding:0}
+  .video{grid-column:2;grid-row:1;padding:0}
+  .cta{grid-column:2;grid-row:2;padding:28px 0 0}
+  .rule{width:56px;margin-bottom:28px}
+  h1{font-size:clamp(34px,3vw,44px);line-height:1.1}
+  .lead{font-size:17px;margin-top:26px}
+  .lead + .lead{margin-top:16px}
+  .btn{padding:22px 18px;font-size:16px}
+  .cover-bar{padding:16px 20px;gap:14px}
+  .cover-bar .play{width:42px;height:42px}
+  .cover-bar b{font-size:13px}
+  .cover-bar em{font-size:12px}
+  /* El secundario queda en una sola fila: pregunta a la izquierda, botón a la derecha */
+  .secondary{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:30px}
+  .ask{margin:0;text-align:left;font-size:15px}
+  .btn-wa{flex:0 0 auto;padding:14px 22px}
+}
+
+/* Notebooks con poca altura: menos margen para que entren los dos botones */
+@media (min-width:1024px) and (max-height:820px){
+  main.wrap{padding-top:28px;padding-bottom:40px}
+  .cta{padding-top:20px}
+  .secondary{margin-top:18px;padding-top:18px}
+}
+
+@media (min-width:1600px){
+  :root{--col:1400px}
+  h1{font-size:clamp(44px,2.8vw,52px)}
+  .lead{font-size:18px}
 }
 </style>
 </head>
