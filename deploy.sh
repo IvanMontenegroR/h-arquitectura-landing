@@ -44,7 +44,7 @@ fi
 # Los videos pesan ~50MB: cada .mp4 se sube solo si en el servidor no está
 # o cambió de tamaño. El resto de los archivos se sube siempre (son livianos).
 REMOTE_LS=$(printf 'ls -l %sassets\n' "$REMOTE_DIR" \
-  | sftp -q -b - "$REMOTE_HOST" < /dev/null 2>/dev/null || true)
+  | sftp -q -b - "$REMOTE_HOST" 2>/dev/null || true)
 remote_size() {
   awk -v f="$(basename "$1")" '$NF ~ ("/" f "$") || $NF == f {print $5}' <<<"$REMOTE_LS" | tail -1
 }
