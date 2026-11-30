@@ -41,18 +41,13 @@ fi
 # HostGator no da terminal en esta cuenta (solo SFTP), así que se sube con sftp.
 # Solo se agregan/reemplazan archivos: nunca se borra nada en public_html
 # (ahí viven cosas de cPanel como cgi-bin y .well-known).
-VIDEO="assets/video-presentacion.mp4"
-
-# El video pesa ~56MB: se sube solo si en el servidor no está o cambió de tamaño.
+# Los videos pesan ~50MB: cada .mp4 se sube solo si en el servidor no está
+# o cambió de tamaño. El resto de los archivos se sube siempre (son livianos).
+REMOTE_LS=$(printf 'ls -l %sassets\n' "$REMOTE_DIR" \
+  | sftp -q -b - "$REMOTE_HOST" < /dev/null 2>/dev/null || true)
 remote_size() {
-  printf 'ls -l %s\n' "${REMOTE_DIR}$1" | sftp -q -b - "$REMOTE_HOST" 2>/dev/null \
-    | awk -v f="$1" '$0 ~ f {print $5}' | tail -1
+  awk -v f="$(basename "$1")" '$NF ~ ("/" f "$") || $NF == f {print $5}' <<<"$REMOTE_LS" | tail -1
 }
-UPLOAD_VIDEO=0
-if [[ -f "dist/$VIDEO" ]]; then
-  local_size=$(stat -f%z "dist/$VIDEO")
-  [[ "$(remote_size "$VIDEO")" == "$local_size" ]] || UPLOAD_VIDEO=1
-fi
 
 BATCH=$(mktemp)
 trap 'rm -f "$BATCH"' EXIT
@@ -61,17 +56,21 @@ trap 'rm -f "$BATCH"' EXIT
   echo "cd ${REMOTE_DIR}"
   echo "-mkdir assets"
   echo "-mkdir assets/fonts"
-  find dist -type f ! -name "$(basename "$VIDEO")" | sed 's#^dist/##' | sort \
-    | while read -r f; do echo "put \"$f\" \"$f\""; done
-  [[ $UPLOAD_VIDEO == 1 ]] && echo "put \"$VIDEO\" \"$VIDEO\""
+  while read -r f; do
+    if [[ "$f" == *.mp4 && "$(remote_size "$f")" == "$(stat -f%z "dist/$f")" ]]; then
+      echo "# sin cambios: $f"
+      continue
+    fi
+    echo "put \"$f\" \"$f\""
+  done < <(find dist -type f | sed 's#^dist/##' | sort)
 } > "$BATCH"
 
 if [[ "${1:-}" == "--dry-run" ]]; then
   echo "Se subiría a ${REMOTE_HOST}:${REMOTE_DIR}"
   grep '^put' "$BATCH" | awk '{print "  " $2}' | tr -d '"'
-  [[ $UPLOAD_VIDEO == 1 ]] || echo "  (video sin cambios, no se sube)"
+  grep '^# sin cambios' "$BATCH" | sed 's/^# /  (/; s/$/)/' || true
   exit 0
 fi
 
-sftp -b "$BATCH" "$REMOTE_HOST"
+sftp -b "$BATCH" "$REMOTE_HOST" < /dev/null
 echo "Publicado en https://${DOMAIN}/"

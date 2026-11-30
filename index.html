@@ -168,7 +168,7 @@ h1{margin:0;font-size:29px;line-height:1.12;font-weight:900;letter-spacing:-0.01
     <div class="player" id="player">
       <div class="player-placeholder" aria-hidden="true">
         <div class="play"></div>
-        <span>video-presentacion.mp4</span>
+        <span>video-oficial.mp4</span>
       </div>
     </div>
   </section>
@@ -196,9 +196,9 @@ h1{margin:0;font-size:29px;line-height:1.12;font-weight:900;letter-spacing:-0.01
 var CONFIG = {
   formUrl:     'https://docs.google.com/forms/d/e/1FAIpQLSeQ0g8FbdPvv8ORe3mzi04c8t0uHLtPItyC-iXGcab9JNJB4Q/viewform',
   youtubeId:   '',
-  videoSrc:    'assets/video-presentacion.mp4',
-  videoPoster: 'assets/video-poster.jpg',
-  videoDuration: '7 MIN'   // texto que se muestra en la barra de la portada
+  videoSrc:    'assets/video-oficial.mp4',
+  videoPoster: 'assets/video-oficial-poster.jpg',
+  videoDuration: '6:38'    // texto que se muestra en la barra de la portada
 };
 /* ================================================================== */
 
@@ -236,7 +236,7 @@ var CONFIG = {
   var cover = document.createElement('button');
   cover.type = 'button';
   cover.className = 'player-cover';
-  cover.setAttribute('aria-label', 'Ver el video de presentación, dura ' + CONFIG.videoDuration);
+  cover.setAttribute('aria-label', 'Ver el video de presentación (' + CONFIG.videoDuration + ')');
   if (poster) cover.style.backgroundImage = 'url("' + poster + '")';
   cover.innerHTML = '<span class="cover-bar"><span class="play" aria-hidden="true"></span>' +
                     '<b>Ver el video</b><em>' + CONFIG.videoDuration + '</em></span>';
